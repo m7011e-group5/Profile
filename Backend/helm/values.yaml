@@ -1,0 +1,16 @@
+replicaCount: 1
+
+image:
+  repository: profile-service
+  tag: "1.0"
+  pullPolicy: Never
+
+containerPort: 5000
+
+service:
+  type: ClusterIP
+  port: 5000
+
+database:
+  secretName: postgres-credentials
+  secretKey: POSTGRES_PASSWORD
