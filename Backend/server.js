@@ -8,26 +8,6 @@ const { auth } = require("./auth.js");
 app.use(cors());
 app.use(express.json());
 
-// CREATE student
-app.post("/student", async (req, res) => {
-    try {
-        console.log("1. POST request received");
-
-        const { display_name } = req.body;
-        console.log("2. Received:", display_name);
-
-        const newStudent = await pool.query(
-            'INSERT INTO "StudentProfile" (display_name) VALUES ($1) RETURNING *',
-            [display_name]
-        );
-
-        res.status(201).json(newStudent.rows[0]);
-
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).json({ error: "Database error" });
-    }
-});
 
 // GET all students
 app.get("/student", async (req, res) => {
@@ -49,25 +29,6 @@ app.get("/student", async (req, res) => {
 
 
 // CREATE course GET all course
-app.post("/course", async (req, res) => {
-    try {
-        console.log("1. POST request received");
-
-        const { course_name } = req.body;
-        console.log("2. Received:", course_name);
-
-        const newCourse = await pool.query(
-            'INSERT INTO "Course" (course_name) VALUES ($1) RETURNING *',
-            [course_name]
-        );
-
-        res.status(201).json(newCourse.rows[0]);
-
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).json({ error: "Database error" });
-    }
-});
 
 app.get("/course", async (req, res) => {
     try {
@@ -107,27 +68,7 @@ app.get("/me", auth, async (req, res) => {
         res.status(500).json({ error: "Database error" });
     }
 });
-// GET students joined groups
-app.get("/group/me", auth, async (req, res) => {
-    try {
-        const userId = req.user.id;
 
-        const groups = await pool.query(
-            `SELECT "StudyGroup".*
-             FROM "StudyGroup"
-             JOIN "GroupMember"
-             ON "StudyGroup".group_id = "GroupMember".group_id
-             WHERE "GroupMember".user_id = $1`,
-            [userId]
-        );
-
-        res.json(groups.rows);
-
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).json({ error: "Database error" });
-    }
-});
 // GET courses the student has joined
 app.get("/student/me/courses", auth, async (req, res) => {
     try {
