@@ -14,3 +14,7 @@ service:
 database:
   secretName: postgres-credentials
   secretKey: POSTGRES_PASSWORD
+
+  ingress:
+  className: traefik
+  host: group-5-m7011e-ltu.se
