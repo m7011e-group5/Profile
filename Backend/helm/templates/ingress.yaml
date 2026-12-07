@@ -3,7 +3,9 @@ kind: Ingress
 metadata:
   name: profile-ingress
   annotations:
-    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer | quote }}7
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+
 spec:
   ingressClassName: {{ .Values.ingress.className }}
 
