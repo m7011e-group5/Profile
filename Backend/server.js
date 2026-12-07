@@ -108,7 +108,50 @@ app.get("/me", auth, async (req, res) => {
     }
 });
 
+// GET courses the student has joined
+app.get("/student/me/courses", auth, async (req, res) => {
+    try {
+        const userId = req.user.id;
 
+        const courses = await pool.query(
+            `SELECT "Course".course_id, "Course".course_name
+             FROM "Course"
+             JOIN "StudentCourse"
+             ON "Course".course_id = "StudentCourse".course_id
+             WHERE "StudentCourse".user_id = $1`,
+            [userId]
+        );
+
+        res.json(courses.rows);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Database error" });
+    }
+});
+
+app.get("/student/me/available-courses", auth, async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const courses = await pool.query(
+            `SELECT course_id, course_name
+             FROM "Course"
+             WHERE course_id NOT IN (
+                 SELECT course_id
+                 FROM "StudentCourse"
+                 WHERE user_id = $1
+             )`,
+            [userId]
+        );
+
+        res.json(courses.rows);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Database error" });
+    }
+});
 
 
 
