@@ -2,6 +2,7 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 const pool = require("./db.js");
+const { auth } = require("./auth.js");
 
 // middleware
 app.use(cors());
@@ -90,7 +91,22 @@ app.get("/course", async (req, res) => {
 
 
 
-
+// Returns the signed-in user's profile; creates it on first call
+app.get("/me", auth, async (req, res) => {
+    try {
+        const result = await pool.query(
+            `INSERT INTO "StudentProfile" (user_id, display_name)
+             VALUES ($1, $2)
+             ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
+             RETURNING *`,
+            [req.user.id, req.user.username || "student"]
+        );
+        res.json({ profile: result.rows[0], roles: req.user.roles });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Database error" });
+    }
+});
 
 
 
