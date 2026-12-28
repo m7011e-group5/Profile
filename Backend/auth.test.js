@@ -18,5 +18,5 @@ test ("401 respons med felaktigt inloggningsbevis", async ()=>{
     res.status = function (code) { res.code = code; return res; };
     res.json = function(){};
     await auth(req, res, async()=>{});
-    assert.strictEqual(res.code, 400);
+    assert.strictEqual(res.code, 401);
 })
