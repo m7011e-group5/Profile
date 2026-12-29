@@ -114,7 +114,66 @@ app.get("/student/me/available-courses", auth, async (req, res) => {
     }
 });
 
+app.patch("/student/me/courses/:courseId/preferences",
+    auth, async (req, res) => {
 
+    try {
+        const userId = req.user.id;
+        const courseId = Number(req.params.courseId);
+
+        const {
+            study_style,
+            study_location,
+            study_goal
+        } = req.body;
+
+        // Validate preferences
+        if (
+            !Number.isInteger(courseId) ||
+            !["practical", "discussion", "individual"].includes(study_style) ||
+            !["campus", "online", "hybrid"].includes(study_location) ||
+            !["pass", "high_grade", "understanding"].includes(study_goal)
+        ) {
+            return res.status(400).json({
+                error: "Invalid preferences or course ID"
+            });
+        }
+
+        // Update the student's preferences
+        const result = await pool.query(
+            `UPDATE "StudentCourse"
+             SET study_style = $1,
+                 study_location = $2,
+                 study_goal = $3
+             WHERE user_id = $4
+             AND course_id = $5
+             RETURNING *`,
+            [
+                study_style,
+                study_location,
+                study_goal,
+                userId,
+                courseId
+            ]
+        );
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                error: "Course enrollment not found"
+            });
+        }
+
+        // RabbitMQ publishing will be added here
+
+        res.json(result.rows[0]);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({
+            error: "Database error"
+        });
+    }
+});
 
 app.listen(5000, () => {
     console.log("server has started on port 5000");
