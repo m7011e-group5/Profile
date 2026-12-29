@@ -175,6 +175,21 @@ app.patch("/student/me/courses/:courseId/preferences",
     }
 });
 
+// POST
+
+app.post("/student/me/courses", auth, async function(req, res) {
+    const courseId = req.body.course_id;
+    const result = await pool.query(
+            `INSERT INTO "StudentCourse" (user_id, course_id)
+             VALUES ($1, $2)
+             ON CONFLICT (user_id, course_id) DO NOTHING`,
+            [req.user.id, courseId]
+        );
+    res.status(201).json({respons:"went okay!"});
+})
+
+
+
 app.listen(5000, () => {
     console.log("server has started on port 5000");
 });
