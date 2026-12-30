@@ -3,6 +3,7 @@ const app = express();
 const cors = require("cors");
 const pool = require("./db.js");
 const { auth } = require("./auth.js");
+const { connectRabbitMQ, publishEvent } = require("./rabbitmq.js");
 
 // middleware
 app.use(cors());
@@ -162,8 +163,15 @@ app.patch("/student/me/courses/:courseId/preferences",
                 error: "Course enrollment not found"
             });
         }
-
-        // RabbitMQ publishing will be added here
+        await publishEvent({
+            type: "preferences_updated",
+            user_id: userId,
+            course_id: courseId,
+            study_style: result.rows[0].study_style,
+            study_location: result.rows[0].study_location,
+            study_goal: result.rows[0].study_goal
+        });
+        
 
         res.json(result.rows[0]);
 
@@ -190,6 +198,12 @@ app.post("/student/me/courses", auth, async function(req, res) {
 
 
 
-app.listen(5000, () => {
+app.listen(5000, async () => {
     console.log("server has started on port 5000");
+
+    try {
+        await connectRabbitMQ();
+    } catch (err) {
+        console.error("profile-rabbitmq connection failed:", err.message);
+    }
 });
