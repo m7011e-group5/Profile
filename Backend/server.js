@@ -3,6 +3,7 @@ const app = express();
 const cors = require("cors");
 const pool = require("./db.js");
 const { auth } = require("./auth.js");
+const { serviceAuth } = require("./authservice.js");
 const { connectRabbitMQ, publishEvent } = require("./rabbitmq.js");
 
 // middleware
@@ -172,6 +173,49 @@ app.patch("/student/me/courses/:courseId/preferences",
             study_goal: result.rows[0].study_goal
         });
         
+
+        res.json(result.rows[0]);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({
+            error: "Database error"
+        });
+    }
+});
+
+
+// GET student preferences for a specific course
+app.get("/internal/students/:userId/preferences",
+    serviceAuth, async (req, res) => {
+
+    try {
+
+        const userId = req.params.userId;
+        const courseId = Number(req.query.course_id);
+
+        if (!Number.isInteger(courseId) || courseId <= 0) {
+            return res.status(400).json({
+                error: "Invalid course ID"
+            });
+        }
+
+        const result = await pool.query(`
+            SELECT user_id,
+                   course_id,
+                   study_style,
+                   study_location,
+                   study_goal
+            FROM "StudentCourse"
+            WHERE user_id = $1
+            AND course_id = $2
+        `, [userId, courseId]);
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                error: "Student preferences not found"
+            });
+        }
 
         res.json(result.rows[0]);
 

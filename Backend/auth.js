@@ -15,6 +15,7 @@ async function auth(req, res, next) {
     req.user = {
       id: payload.sub,
       username: payload.preferred_username,
+      clientId: payload.azp,
       roles: payload.realm_access?.roles ?? [],
     };
     next();
