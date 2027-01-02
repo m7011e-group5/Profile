@@ -184,7 +184,38 @@ app.patch("/student/me/courses/:courseId/preferences",
     }
 });
 
+// GET all students' preferences for a specific course
+app.get("/internal/students/course/:courseId",
+    serviceAuth, async (req, res) => {
 
+    try {
+        const courseId = Number(req.params.courseId);
+
+        if (!Number.isInteger(courseId) || courseId <= 0) {
+            return res.status(400).json({
+                error: "Invalid course ID"
+            });
+        }
+
+        const result = await pool.query(`
+            SELECT user_id,
+                   course_id,
+                   study_style,
+                   study_location,
+                   study_goal
+            FROM "StudentCourse"
+            WHERE course_id = $1
+        `, [courseId]);
+
+        res.json(result.rows);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({
+            error: "Database error"
+        });
+    }
+});
 // GET student preferences for a specific course
 app.get("/internal/students/:userId/preferences",
     serviceAuth, async (req, res) => {
